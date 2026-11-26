@@ -1,7 +1,14 @@
 'use strict';
+const PRODUCTS = [
+  {name:'식혜', title:'느린식혜', photo:26, prefix:'S', stages:['당화','가열'], source:'교재 실습'},
+  {name:'수정과', title:'느린수정과', photo:14, prefix:'C', stages:['가열'], source:'교재 실습'},
+  {name:'호박식혜', title:'느린호박식혜', photo:21, prefix:'P', stages:['당화','가열'], source:'추가 실습'},
+  {name:'식혜제로', title:'느린식혜제로', photo:17, prefix:'Z', stages:['당화','가열'], source:'추가 실습'},
+  {name:'12곡미수', title:'느린12곡미수', photo:16, prefix:'M', stages:['혼합','가열'], source:'추가 실습'}
+];
 // Isolation Forest uses random cuts on varying features of normal training batches.
 function analyze(source) {
-  const keys = {식혜:['당화','가열'], 수정과:['가열']};
+  const keys = Object.fromEntries(PRODUCTS.map(p=>[p.name,p.stages]));
   const clock = text => Date.parse(text.replace(' ','T')+'Z');
   const batches = source.batches.map(b => {
     const recipe = source.recipe.find(r=>r.product===b.product && r.version===b.version);

@@ -53,7 +53,7 @@ function process(b){
   const peer=byId.get(compare), s=b.stages[stageIndex], p=peer.stages[stageIndex];
   const time=r=>r?.slice(11)||'—';
   const line=x=>[x.name,time(x.raw?.start),time(x.raw?.end),x.raw?.temp_raw||'기록 보완',x.minutes===null?'기록 보완':fmt(x.minutes)+'분'];
-  return heading(b,'제조 단계별 기록',b.product==='식혜'?'당화 후 가열':'수정과는 당화 미적용')+
+  return heading(b,'제조 단계별 기록',b.product==='수정과'?'수정과는 당화 미적용':b.stages.map(s=>s.name).join(' 후 '))+
   `<div class="grid">${card('작업 시간표',`<div class="tools">${activeButtons(b.stages.map(s=>s.name),stageIndex,'stage')}</div><div class="timeline">${b.stages.map((s,i)=>`<div class="${i===stageIndex?'focus':''}"><b>${s.name}</b><span>${time(s.raw?.start)} — ${time(s.raw?.end)}</span><strong>${s.minutes===null?'기록 보완':fmt(s.minutes)+'분'}</strong></div>`).join('')}</div><p>기록 일자 &nbsp; ${b.stages[0].raw?.start.slice(0,10)||'미기록'}</p>`)}
   ${card(s.name+' 비교',`<label>비교 배치 <select id="peer">${opts(group().map(r=>r.batch_id).filter(x=>x!==id),compare)}</select></label>${bars([[id,s.minutes],[compare,p.minutes]],'분')}<div class="result"><span>온도 대조</span><strong>${fmt(s.temp)} / ${fmt(p.temp)} °C</strong></div>`)}</div>`+
   card('공정 원기록',table(['단계','시작','종료','온도 원문','경과 시간'],b.stages.map(line)));
@@ -79,7 +79,9 @@ function quality(b){
 function render(){
   const b=current();
   $('#tabs').innerHTML=activeButtons(titles,tab,'tab');
-  $('#products').innerHTML=activeButtons(['식혜','수정과'],b.product==='식혜'?0:1,'product');
+  for(const button of $('#products').children){
+    button.setAttribute('aria-pressed',String(PRODUCTS[button.dataset.product].name===b.product));
+  }
   $('#batch').innerHTML=opts(group().map(r=>r.batch_id),id);
   $('#desk').innerHTML=[blend,process,quality][tab](b);
   if(tab===2 && split==='최종 평가'){
@@ -91,12 +93,12 @@ document.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
   const d=btn.dataset;
   if('tab' in d){tab=Number(d.tab);tell('');render()}
-  else if('product' in d){const next=d.product==='0'?'S':'C';selectBatch(next+id.slice(1))}
+  else if('product' in d){const next=PRODUCTS[d.product];if(next.name!==current().product)selectBatch(next.prefix+id.slice(1))}
   else if('unit' in d){unit=d.unit==='0'?'kg':'g';render()}
   else if('stage' in d){stageIndex=Number(d.stage);render()}
   else if('split' in d){split=d.split==='0'?'검증':'최종 평가';render()}
   else if(d.inspect){selectBatch(d.inspect)}
-  else if(btn.id==='example'){selectBatch(id[0]+'-027');tell('교재의 027번 배치를 열었습니다.')}
+  else if(btn.id==='example'){selectBatch(id[0]+'-027');tell(id+' 예제 배치를 열었습니다.')}
   else if(btn.id==='reset'){$('#resetBox').returnValue='cancel';$('#resetBox').showModal()}
   else if(btn.id==='suggest'){
     const b=current(), f=byId.get(follow);draft=`${id}의 ${b.recipe.ingredient} 투입 편차는 ${signed(b.diff)}%, 후속 ${follow}는 ${signed(f.diff)}%입니다. 두 배치의 가열시간(${fmt(b.stages.at(-1).minutes)}분 / ${fmt(f.stages.at(-1).minutes)}분)을 작업일지와 대조합니다.`;$('#note').value=draft;
@@ -126,5 +128,9 @@ $('#resetBox').addEventListener('close',()=>{
   if(!persist([],.55))return;
   history=[];cut=.55;draft='';render();tell('점검 이력과 임계값을 초기화했습니다.');
 });
+$('#products').innerHTML=PRODUCTS.map((p,i)=>{
+  const count=rows.filter(b=>b.product===p.name).length;
+  return `<button class="product-card" data-product="${i}" type="button"><img src="assets/product-${p.photo}.webp" width="76" height="76" alt=""><span><strong>${p.title}</strong><small>${p.source} · ${count}배치</small></span></button>`;
+}).join('');
 render();
 

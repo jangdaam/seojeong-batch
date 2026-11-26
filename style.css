@@ -7,3 +7,24 @@ nav{display:flex;gap:2rem;border-bottom:1px solid #b6c2ad}#tabs button{padding:.
 @media(max-width:760px){.wrap{width:calc(100% - 1.5rem)}.hero{padding:1.3rem;min-height:145px}.hero img{width:95px;height:110px;margin:0}.hero p:last-child{font-size:.88rem}.brand img{width:130px}.brand span{margin-left:.4rem;padding-left:.6rem}.grid,.grid.quality{grid-template-columns:1fr;gap:0}.filter{gap:.5rem}.filter .quiet{margin:0}nav{gap:1rem}.heading{display:block}.heading>p{margin-top:.3rem}.card{padding:1.15rem}.mast{height:58px}.quality .tablewrap{max-height:24rem}.timeline>div{gap:.45rem}}
 @media(max-width:430px){.hero img{width:70px}.hero{margin:1rem 0}.hero h1{font-size:1.55rem}.hero p:last-child{max-width:15rem}#tabs button{font-size:.88rem}nav{justify-content:space-between;gap:.25rem}.brand span{font-size:.78rem}.counts{gap:.25rem}.counts .metric{padding:.4rem}}
 
+
+.catalog { margin: 1.5rem 0 1.15rem }
+.catalog h2 { margin: 0 0 .65rem; font-size: 1.08rem; letter-spacing: -.045em }
+.product-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .62rem }
+.product-card { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .55rem; border: 1px solid var(--line); border-radius: 10px; text-align: left; background: white }
+.product-card img { display: block; width: clamp(52px, 6vw, 78px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 5px }
+.product-card strong, .product-card small { display: block }
+.product-card strong { font-size: 1rem; line-height: 1.35; letter-spacing: -.05em; word-break: keep-all }
+.product-card small { margin-top: .35rem; color: var(--muted); font-size: .78rem; font-weight: 500 }
+.product-card:hover { border-color: var(--sage); background: #f5f7ef }
+.product-card[aria-pressed=true] { background: #edf2e7; color: var(--ink); border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green) }
+@media(max-width:1040px) and (min-width:721px) {
+  .product-card { flex-direction: column; text-align: center }
+  .product-card img { width: 64px }
+}
+@media(max-width:720px) {
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem }
+  .product-card { gap: .45rem; padding: .42rem }
+  .product-card img { width: clamp(42px, 12vw, 62px) }
+  .product-card strong { font-size: .94rem }
+}

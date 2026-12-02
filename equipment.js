@@ -57,7 +57,7 @@ const equipmentInfo = {
   ],
   "cool": [
     "냉각기",
-    "가열한 음료의 열을 식히는 구간을 예시로 보여줍니다.",
+    "가열한 음료의 열을 식히는 구간에서 사용합니다.",
     "냉각 전후 온도, 작업 시각",
     "냉각과 가열 기록이 같은 생산 건에 속하는지 대조하세요."
   ],
@@ -75,13 +75,13 @@ const equipmentInfo = {
   ],
   "age": [
     "숙성실",
-    "별도 숙성이 필요한 제품의 체류 조건을 관리하는 공간 예시입니다. 식혜의 당화는 당화조에서 따로 살펴봅니다.",
+    "별도 숙성이 필요한 제품의 체류 조건을 관리하는 공간입니다. 식혜의 당화는 당화조에서 따로 살펴봅니다.",
     "입실·퇴실 시각, 실내 온도, 체류 시간",
-    "품목 작업표에 숙성 단계가 있는지 먼저 확인하세요. 이 훈련 데이터에는 숙성실 운전 기록이 없습니다."
+    "품목 작업표에 숙성 단계가 있는지 먼저 확인하세요. 현재 배치에는 숙성실 운전 기록이 없습니다."
   ],
   "extract": [
     "추출솥",
-    "수정과 원료에서 향과 맛을 우려내는 설비 예시입니다.",
+    "수정과 원료에서 향과 맛을 우려내는 설비입니다.",
     "원료 로트, 추출 회차, 시작·종료 시각",
     "추출 회차와 다음 가열 기록이 같은 배치인지 확인하세요."
   ]
@@ -99,6 +99,6 @@ function routeFor(b){
 function equipmentPanel(stage,b){
  const gear=stage.gear.includes(equipment)?equipment:stage.gear[0];
  const [name,role,fields,tip]=equipmentInfo[gear];
- const cards=stage.gear.map(k=>`<button class="machine" data-machine="${k}" aria-pressed="${k===gear}"><small>${k==='age'?'선택 설비 예시':'설비 예시'}</small><b>${equipmentInfo[k][0]}</b></button>`).join('');
+ const cards=stage.gear.map(k=>`<button class="machine" data-machine="${k}" aria-pressed="${k===gear}"><b>${equipmentInfo[k][0]}</b></button>`).join('');
  return card(stage.name+' 설비',`<div class="machines">${cards}</div><div class="machine-info"><h4>${name}</h4><p>${role}</p><div class="tools">${activeButtons(['기록 항목','점검 포인트'],machineView,'machineview')}</div><p>${machineView?tip:fields}</p></div>${stage.note?`<p>${stage.note}</p>`:''}`);
 }

@@ -21,7 +21,6 @@ const tabKeys=['blend','process','validation','follow'];
 tab=Math.max(0,tabKeys.indexOf(location.hash.slice(1)));
 const auditFilters=['전체','오탐','누락','기록 보완'];
 let auditFilter='전체',adjust=0,processMetric=0,decision='추가 점검',allNotes=true;
-let equipment='',machineView=0;
 const checked=new Set();
 const current=()=>byId.get(id);
 const group=()=>rows.filter(r=>r.product===current().product&&r.version===current().version);
@@ -38,7 +37,7 @@ function selectBatch(value){
   const peers=group().filter(r=>r.batch_id!==id);
   compare=(peers.filter(r=>r.batch_id<id).at(-1)||peers[0]).batch_id;
   follow=(later()[1]||later()[0])?.batch_id||'';
-  quantity=null;equipment='';machineView=0;adjust=0;stageIndex=0;processMetric=0;draft='';checked.clear();decision='추가 점검';tell('');render();
+  quantity=null;adjust=0;stageIndex=0;processMetric=0;draft='';checked.clear();decision='추가 점검';tell('');render();
 }
 function activeButtons(names,selected,action){
   return names.map((n,i)=>`<button data-${action}="${i}" aria-pressed="${i===selected}">${n}</button>`).join('');
@@ -139,12 +138,11 @@ document.addEventListener('click',e=>{
   else if('scope' in d){allNotes=d.scope==='1';render()}
   else if(btn.id==='missing-process'){
     const m=group().find(r=>r.stages.some(x=>x.temp===null||x.minutes===null));
-    if(m){selectBatch(m.batch_id);const idx=m.stages.findIndex(x=>x.temp===null||x.minutes===null);stageIndex=routeFor(m).findIndex(x=>x.record===m.stages[idx].name);equipment='';machineView=0;processMetric=m.stages[idx].temp===null?1:0;render();tell('기록 보완이 필요한 단계를 열었습니다.')}
+    if(m){selectBatch(m.batch_id);const idx=m.stages.findIndex(x=>x.temp===null||x.minutes===null);stageIndex=routeFor(m).findIndex(x=>x.record===m.stages[idx].name);processMetric=m.stages[idx].temp===null?1:0;render();tell('기록 보완이 필요한 단계를 열었습니다.')}
   }
   else if('unit' in d){unit=d.unit==='0'?'kg':'g';render()}
-  else if('stage' in d){stageIndex=Number(d.stage);processMetric=0;equipment='';machineView=0;render()}
-  else if(d.machine){equipment=d.machine;machineView=0;render()}
-  else if('machineview' in d){machineView=Number(d.machineview);render()}
+  else if('stage' in d){stageIndex=Number(d.stage);processMetric=0;render()}
+  else if(d.machine){openMachine(d.machine)}
   else if('split' in d){split=d.split==='0'?'검증':'최종 평가';auditFilter='전체';const sample=group().find(x=>x.split===split && x.reference==='점검');if(sample&&current().split!==split)selectBatch(sample.batch_id);else render()}
   else if(d.inspect){selectBatch(d.inspect)}
   else if(btn.id==='example'){if(tab===2){split='검증';auditFilter='전체'}selectBatch(id[0]+'-027');tell(id+' 배치를 열었습니다.')}
@@ -168,6 +166,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const v=e.target.value;
   if(e.target.id==='batch'){if(tab===2&&['검증','최종 평가'].includes(byId.get(v).split)){split=byId.get(v).split;auditFilter='전체'}selectBatch(v)}
+  if(e.target.id==='machine-peer'){
+    const stage=routeFor(current())[stageIndex];
+    $('#machine-readings').innerHTML=equipmentReadings(stage,current(),byId.get(v));
+    $('#machine-peer').focus({preventScroll:true});
+  }
   if(e.target.id==='peer'){compare=v;render()}
   if(e.target.id==='follow'){follow=v;draft='';checked.clear();decision='추가 점검';render()}
   if(e.target.dataset.check){if(e.target.checked)checked.add(e.target.dataset.check);else checked.delete(e.target.dataset.check)}
@@ -190,13 +193,19 @@ document.addEventListener('submit',e=>{
   const next={...materials,[id]:{...materials[id],[m.name]:{per100:f.basis.valueAsNumber,actual:f.actual.valueAsNumber}}};
   if(persist(history,cut,next)){materials=next;render();tell(id+' '+m.name+' 기록을 저장했습니다.')}
 });
+$('#machine-dialog').addEventListener('click',event=>{
+  const dialog=event.currentTarget;
+  if(event.target!==dialog)return;
+  const box=dialog.getBoundingClientRect();
+  if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();
+});
 $('#resetBox').addEventListener('close',()=>{
   if($('#resetBox').returnValue!=='reset')return;
   if(!persist([],.55,{}))return;
   materials={};
   history=[];cut=.55;draft='';checked.clear();decision='추가 점검';render();tell('점검 이력과 임계값을 초기화했습니다.');
 });
-window.addEventListener('hashchange',()=>{tab=Math.max(0,tabKeys.indexOf(location.hash.slice(1)));tell('');render()});
+window.addEventListener('hashchange',()=>{if($('#machine-dialog').open)$('#machine-dialog').close();tab=Math.max(0,tabKeys.indexOf(location.hash.slice(1)));tell('');render()});
 $('#products').innerHTML=PRODUCTS.map((p,i)=>{
   const count=rows.filter(b=>b.product===p.name).length;
   return `<button class="product-card" data-product="${i}" type="button"><img src="assets/product-${p.photo}.webp" width="76" height="76" alt=""><span><strong>${p.title}</strong><small>${count}배치</small></span></button>`;

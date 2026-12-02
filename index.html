@@ -1,8 +1,9 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#24483b"><title>서정쿠킹 | 제조음료 품질편차 분석</title><link rel="stylesheet" href="style.css?v=products2"><script defer src="records.js?v=products2"></script><script defer src="analysis.js?v=products2"></script><script defer src="app.js?v=products2"></script></head>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#24483b"><title>서정쿠킹 | 제조음료 품질편차 분석</title><link rel="stylesheet" href="style.css?v=studio4"><script defer src="records.js?v=products2"></script><script defer src="analysis.js?v=products2"></script><script defer src="equipment.js?v=studio4"></script><script defer src="app.js?v=studio4"></script></head>
 <body><header><div class="wrap mast"><div class="brand"><img src="assets/sj-logo.png" alt="서정옥의 느린부엌"><span>생산품질부</span></div><button id="reset" class="quiet">기록 초기화</button></div></header>
-<main class="wrap"><section class="hero"><div><p class="over">서정쿠킹 제조 기록실</p><h1>제조음료 품질편차 분석</h1><p>한 배치의 배합부터 제조 조건, 후속 점검까지 살펴봅니다.</p></div><img src="assets/sj-products.jpg" alt="서정옥의 느린부엌 식혜 제품"></section>
+<main class="wrap"><section class="hero"><div><p class="over">서정쿠킹 제조 기록실</p><h1>제조음료 품질편차 분석</h1><p>품목을 고른 뒤, 배합량 계산부터 제조 기록 비교와 후속 점검까지 네 가지 업무를 실습하세요.</p></div><img src="assets/sj-products.jpg" alt="서정옥의 느린부엌 식혜 제품"></section>
 <section class="catalog" aria-labelledby="catalog-title"><h2 id="catalog-title">분석할 품목</h2><div id="products" class="product-grid" role="group" aria-labelledby="catalog-title"></div></section>
 <nav aria-label="분석 업무" id="tabs"></nav><section class="filter"><label>대상 배치 <select id="batch"></select></label><button class="quiet" id="example">예제 배치 열기</button></section>
+<details class="guide"><summary id="guide-title">시연 순서</summary><ol id="guide-steps"></ol></details>
 <div id="desk"></div><div id="notice" role="status" aria-live="polite"></div><footer>서정쿠킹 생산품질부 <span>교재 및 추가 실습용 가상 배치</span></footer></main>
 <dialog id="resetBox"><h2>저장한 점검 기록을 초기화할까요?</h2><p>이 브라우저의 점검 이력과 임계값 설정을 지웁니다.</p><form method="dialog"><button value="cancel">취소</button><button class="primary" value="reset">초기화</button></form></dialog>
 </body></html>
